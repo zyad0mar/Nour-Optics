@@ -1,0 +1,47 @@
+/* Nour Optics — design tokens
+   Deep Navy Blue identity: primary navy, a lighter complementary blue,
+   warm white surfaces, and a single restrained accent used sparingly. */
+:root {
+  /* Core navy family */
+  --color-navy: #14263d;          /* primary brand navy (brand mark, headings, dark buttons) */
+  --color-navy-2: #1d3b5f;        /* secondary navy — hovers, gradients */
+  --color-navy-deep: #0b1826;     /* deepest navy — footer, high-contrast surfaces */
+  --color-navy-tint: #eef3fa;     /* near-white navy tint for soft section backgrounds */
+
+  /* Complementary lighter blue */
+  --color-blue: #4f7cad;          /* complementary mid blue */
+  --color-blue-light: #7fa8d8;    /* lighter accent blue for highlights, links on dark */
+  --color-blue-pale: #e4edf8;     /* pale blue for subtle fills / badges */
+
+  /* Neutrals */
+  --color-white: #ffffff;
+  --color-ivory: #f8f9fb;         /* page background */
+  --color-surface: #ffffff;       /* card surfaces */
+  --color-border: #e2e7ef;
+  --color-border-strong: #c9d3e0;
+  --color-muted: #647084;         /* secondary text */
+  --color-text: #16233a;          /* primary text */
+
+  /* Subtle accent (used sparingly: featured badge, highlights) */
+  --color-accent: #b8923f;
+
+  /* Status */
+  --color-error: #9a4c43;
+  --color-error-bg: #fbf2f0;
+  --color-success: #2f6b52;
+
+  /* Elevation (navy-tinted shadows read as more premium than flat grey) */
+  --shadow-sm: 0 1px 2px rgba(11, 24, 38, 0.06), 0 1px 3px rgba(11, 24, 38, 0.08);
+  --shadow-md: 0 8px 24px rgba(11, 24, 38, 0.10);
+  --shadow-lg: 0 20px 48px rgba(11, 24, 38, 0.16);
+
+  /* Shape */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+
+  /* Motion */
+  --ease-premium: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: light;
+}
