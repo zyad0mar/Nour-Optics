@@ -10,11 +10,13 @@ const formatPrice = price => price == null || price === ""
 
 function ProductCard({ product, onSelect }) {
   const [failed, setFailed] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
   const { addItem } = useCart();
   const { celebrateAdd } = useCartFeedback();
   const imageWrapRef = useRef(null);
   const addedTimerRef = useRef(null);
+  const hasImage = Boolean(!failed && product.images?.[0]);
 
   const handleQuickAdd = () => {
     if (product.available === false) return;
@@ -29,14 +31,23 @@ function ProductCard({ product, onSelect }) {
     <article className="product-card">
       <button className="product-card-open" onClick={() => onSelect(product.id)} aria-label={`View ${product.name}`}>
         <div className="product-image-wrap" ref={imageWrapRef}>
-          {!failed && product.images?.[0]
-            ? <img src={product.images[0]} alt={product.name} loading="lazy" onError={() => setFailed(true)}/>
-            : <div className="product-placeholder"><span>NO<span>UR</span></span><small>{product.type || "EYEWEAR"}</small></div>}
+          {hasImage && (
+            <img
+              src={product.images[0]}
+              alt={product.name}
+              loading="lazy"
+              className={imageLoaded ? "is-loaded" : ""}
+              onLoad={() => setImageLoaded(true)}
+              onError={() => setFailed(true)}
+            />
+          )}
+          {hasImage && !imageLoaded && <div className="image-skeleton" aria-hidden="true" />}
+          {!hasImage && <div className="product-placeholder"><span>NO<span>UR</span></span><small>{product.type || "EYEWEAR"}</small></div>}
           {product.featured && <span className="product-badge">Featured</span>}
           <span className="product-open"><ArrowUpRight size={18}/></span>
         </div>
         <div className="product-card-info">
-          <div><span className="product-category">{getCategoryLabel(product.category)} · {product.type}</span><h3>{product.name}</h3></div>
+          <div className="product-card-text"><span className="product-category">{getCategoryLabel(product.category)} · {product.type}</span><h3>{product.name}</h3></div>
           <span className="product-price">{formatPrice(product.price)}</span>
         </div>
       </button>

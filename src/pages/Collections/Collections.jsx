@@ -1,7 +1,9 @@
 import { useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import ProductCard from "../../components/ProductCard/ProductCard.jsx";
+import ProductCardSkeleton from "../../components/ProductCard/ProductCardSkeleton.jsx";
 import { categories } from "../../data/categories.js";
+import { useBriefLoading } from "../../lib/useBriefLoading.js";
 
 const PAGE_SIZE = 6;
 
@@ -22,6 +24,7 @@ export default function Collections({ products, onSelect, initialCategory = "all
   const pageCount = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
   const currentPage = Math.min(page, pageCount);
   const pageItems = visible.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const loading = useBriefLoading([category, sort, currentPage]);
 
   const changeCategory = (value) => { setCategory(value); setPage(1); };
   const changeSort = (value) => { setSort(value); setPage(1); };
@@ -43,10 +46,12 @@ export default function Collections({ products, onSelect, initialCategory = "all
           <option value="price-low">Price: low to high</option>
         </select>
       </div>
-      {pageItems.length
-        ? <div className="product-grid">{pageItems.map((product) => <ProductCard key={product.id} product={product} onSelect={onSelect} />)}</div>
-        : <p className="empty-state">There are no products in this collection yet.</p>}
-      {visible.length > PAGE_SIZE && (
+      {loading
+        ? <div className="product-grid">{Array.from({ length: Math.min(PAGE_SIZE, visible.length) || PAGE_SIZE }, (_, index) => <ProductCardSkeleton key={index}/>)}</div>
+        : pageItems.length
+          ? <div className="product-grid">{pageItems.map((product) => <ProductCard key={product.id} product={product} onSelect={onSelect} />)}</div>
+          : <p className="empty-state">There are no products in this collection yet.</p>}
+      {!loading && visible.length > PAGE_SIZE && (
         <nav className="pagination" aria-label="Collection pages">
           <button onClick={() => setPage((current) => Math.max(1, current - 1))} disabled={currentPage === 1} aria-label="Previous page"><ChevronLeft size={18} /></button>
           {Array.from({ length: pageCount }, (_, index) => index + 1).map((number) => (

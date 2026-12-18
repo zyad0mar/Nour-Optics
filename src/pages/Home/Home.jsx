@@ -1,7 +1,9 @@
 import { ArrowRight, Eye, Glasses, Sun, Contact } from "lucide-react";
 import ProductCard from "../../components/ProductCard/ProductCard.jsx";
+import ProductCardSkeleton from "../../components/ProductCard/ProductCardSkeleton.jsx";
 import SectionTitle from "../../components/SectionTitle/SectionTitle.jsx";
 import AnimatedLogo from "../../components/AnimatedLogo/AnimatedLogo.jsx";
+import { useBriefLoading } from "../../lib/useBriefLoading.js";
 
 const serviceItems = [
   { icon: Glasses, title: "Prescription eyewear", text: "Frames selected for everyday comfort and personal style." },
@@ -12,6 +14,7 @@ const serviceItems = [
 
 export default function Home({ products, navigate, onSelect }) {
   const featured = products.filter(product => product.featured && product.available !== false).slice(0, 6);
+  const loading = useBriefLoading([]);
   return <>
     <section className="hero">
       <div className="container hero-grid">
@@ -29,9 +32,11 @@ export default function Home({ products, navigate, onSelect }) {
 
     <section className="container section-pad">
       <SectionTitle eyebrow="A CAREFULLY CHOSEN EDIT" title="Frames for the way you see." description="Find an everyday pair, a new favourite for sunny days, or lenses suited to your needs."/>
-      {featured.length > 0
-        ? <div className="product-grid">{featured.map(product => <ProductCard key={product.id} product={product} onSelect={onSelect}/>)}</div>
-        : <p className="empty-state">Our featured collection is being prepared.</p>}
+      {loading
+        ? <div className="product-grid">{Array.from({ length: 6 }, (_, index) => <ProductCardSkeleton key={index}/>)}</div>
+        : featured.length > 0
+          ? <div className="product-grid">{featured.map(product => <ProductCard key={product.id} product={product} onSelect={onSelect}/>)}</div>
+          : <p className="empty-state">Our featured collection is being prepared.</p>}
       <div className="center"><button className="button button-outline" onClick={() => navigate("collections")}>View all products</button></div>
     </section>
 
