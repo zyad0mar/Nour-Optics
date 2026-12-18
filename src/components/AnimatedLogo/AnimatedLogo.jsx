@@ -27,6 +27,7 @@ export default function AnimatedLogo() {
         </g>
         <path className="lens-glint" d="M112 105 L104 137 M370 105 L362 137" stroke="#ffffff" strokeWidth="7" strokeLinecap="round" opacity=".65" />
       </svg>
+      <span className="hero-glasses-brand">NOUR OPTICS</span>
       <span className="hero-glasses-caption">CRAFTED FOR YOUR EVERYDAY</span>
     </div>
   );

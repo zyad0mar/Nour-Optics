@@ -69,10 +69,13 @@ export default function Header({ page, navigate }) {
             </div>
 
             <button className={page === "contact" ? "nav-link active" : "nav-link"} onClick={() => go("contact")}>Contact</button>
-            <button className={bumping ? "cart-nav cart-bump" : "cart-nav"} onClick={() => go("cart")} ref={cartIconRef}>
-              <ShoppingBag size={17} /> Cart <span>{itemCount}</span>
-            </button>
           </nav>
+
+          {/* Kept outside .main-nav so the cart icon stays visible on mobile
+              (including Android) even while the hamburger menu is collapsed. */}
+          <button className={bumping ? "cart-nav cart-bump" : "cart-nav"} onClick={() => go("cart")} ref={cartIconRef} aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}>
+            <ShoppingBag size={17} /> <span className="cart-label">Cart</span> <span>{itemCount}</span>
+          </button>
         </div>
       </div>
     </header>

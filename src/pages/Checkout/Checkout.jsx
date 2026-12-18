@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Minus, Plus, X } from "lucide-react";
 import { useCart } from "../../context/CartContext.jsx";
 import { supabase } from "../../lib/supabase.js";
 
+const formatMoney = price => price == null ? "On request" : `${Number(price).toLocaleString("en-EG")} EGP`;
+
 export default function Checkout({ navigate }) {
-  const { items, clearCart } = useCart();
+  const { items, clearCart, updateQuantity, removeItem, total } = useCart();
   const [form,setForm] = useState({name:"",phone:"",city:"",address:"",notes:""});
   const [status,setStatus] = useState("");
   const [success,setSuccess] = useState(false);
@@ -67,7 +69,31 @@ export default function Checkout({ navigate }) {
         </form>
       </div>
       <aside className="order-summary"><h2>Your selection</h2>
-        {items.map(item => <p className="summary-line" key={item.id}><span>{item.name} × {item.quantity}</span><b>{item.price == null ? "On request" : `${(Number(item.price)*item.quantity).toLocaleString("en-EG")} EGP`}</b></p>)}
+        {items.length ? <>
+          <div className="order-summary-list">
+            {items.map(item => (
+              <div className="order-summary-row" key={item.id}>
+                <div className="order-summary-thumb">
+                  <img src={item.images?.[0]} alt={item.name} onError={event => { event.currentTarget.style.display = "none"; }}/>
+                </div>
+                <div className="order-summary-details">
+                  <b>{item.name}</b>
+                  <span>{formatMoney(item.price)}</span>
+                  <div className="quantity quantity-sm">
+                    <button type="button" onClick={() => updateQuantity(item.id, item.quantity - 1)} aria-label={`Decrease ${item.name} quantity`}><Minus size={12}/></button>
+                    <span>{item.quantity}</span>
+                    <button type="button" onClick={() => updateQuantity(item.id, item.quantity + 1)} aria-label={`Increase ${item.name} quantity`}><Plus size={12}/></button>
+                  </div>
+                </div>
+                <div className="order-summary-right">
+                  <button type="button" className="order-summary-remove" onClick={() => removeItem(item.id)} aria-label={`Remove ${item.name} from order`}><X size={15}/></button>
+                  <b className="order-summary-subtotal">{item.price == null ? "—" : formatMoney(Number(item.price) * item.quantity)}</b>
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="order-summary-total"><span>Total</span><b>{formatMoney(total)}</b></div>
+        </> : <p className="empty-state">Your cart is empty.</p>}
         <small>Our team will confirm availability and final pricing with you.</small>
       </aside>
     </main>
