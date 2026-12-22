@@ -1,0 +1,95 @@
+/* Isolated intro styles: existing site styling remains untouched. */
+.brand-intro {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-ivory, #f8f9fb);
+  animation: intro-screen-out .55s ease 2.85s both;
+}
+.brand-intro-lockup {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  transform-origin: 50% 50%;
+  animation: intro-mark-travel .95s cubic-bezier(.22, 1, .36, 1) 1.95s both;
+}
+.brand-intro-mark { width: clamp(142px, 20vw, 190px); height: auto; overflow: visible; }
+.intro-letter {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 5;
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: intro-draw .95s cubic-bezier(.65, 0, .35, 1) .18s forwards;
+}
+.intro-letter-n { stroke: var(--color-navy, #14263d); }
+.intro-o-disc {
+  fill: var(--color-navy, #14263d);
+  transform-origin: 137px 60px;
+  opacity: 0;
+  animation: intro-disc-in .48s ease .92s forwards;
+}
+.intro-letter-o {
+  stroke: #fff;
+  stroke-dasharray: 170;
+  stroke-dashoffset: 170;
+  animation: intro-draw-o .72s cubic-bezier(.65, 0, .35, 1) .98s forwards;
+}
+.brand-intro-name {
+  margin-top: 13px;
+  color: var(--color-navy, #14263d);
+  font: 600 clamp(17px, 2.4vw, 21px)/1.2 "Playfair Display", Georgia, serif;
+  letter-spacing: .18em;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: intro-type-in .55s ease 1.28s forwards;
+}
+.brand-intro-name span {
+  margin-left: 5px;
+  color: var(--color-muted, #647084);
+  font: 600 .48em/1 "DM Sans", sans-serif;
+  letter-spacing: .28em;
+  vertical-align: 2px;
+}
+.brand-intro-caption {
+  margin-top: 9px;
+  color: var(--color-muted, #647084);
+  font: 700 8px/1 "DM Sans", sans-serif;
+  letter-spacing: .28em;
+  opacity: 0;
+  animation: intro-type-in .45s ease 1.48s forwards;
+}
+
+@keyframes intro-draw { to { stroke-dashoffset: 0; } }
+@keyframes intro-draw-o { to { stroke-dashoffset: 0; } }
+@keyframes intro-disc-in { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-type-in { to { opacity: 1; transform: translateY(0); } }
+@keyframes intro-mark-travel {
+  0% { transform: translate(0, 0) scale(1); }
+  100% { transform: translate(-42vw, -39vh) scale(.22); opacity: .08; }
+}
+@keyframes intro-screen-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+@media (max-width: 650px) {
+  .brand-intro-lockup { animation-name: intro-mark-travel-mobile; }
+  @keyframes intro-mark-travel-mobile {
+    0% { transform: translate(0, 0) scale(1); }
+    100% { transform: translate(-37vw, -40vh) scale(.2); opacity: .08; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-intro, .brand-intro-lockup, .intro-letter, .intro-o-disc,
+  .brand-intro-name, .brand-intro-caption { animation-duration: .01ms !important; animation-delay: 0ms !important; }
+}
+
+/* Reveal the unchanged storefront after the brand mark completes its travel. */
+.site-shell-intro { opacity: 0; visibility: hidden; }
+.site-shell-ready { animation: site-content-in .7s ease both; }
+@keyframes site-content-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .site-shell-ready { animation-duration: .01ms; }
+}
