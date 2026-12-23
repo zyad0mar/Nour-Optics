@@ -7,18 +7,18 @@
   place-items: center;
   overflow: hidden;
   background: var(--color-ivory, #f8f9fb);
-  animation: intro-screen-out .42s ease 2.68s both;
+  animation: intro-screen-out .42s ease 2.88s both;
 }
 
 .brand-intro-lockup {
   position: relative;
-  z-index: 1;
+  z-index: 2;
   display: grid;
   justify-items: center;
   gap: 0;
   transform-origin: 50% 50%;
   will-change: transform, opacity, filter;
-  animation: intro-lockup-sweep-left .92s cubic-bezier(.62, 0, .24, 1) 1.76s both;
+  animation: intro-lockup-energy-exit .82s cubic-bezier(.66, 0, .22, 1) 2.02s both;
 }
 
 .brand-intro-mark {
@@ -80,6 +80,43 @@
   animation: intro-type-in .34s ease 1.12s forwards;
 }
 
+/* Fine cinematic light trails orbit the complete wordmark, then sweep left. */
+.intro-orbit-lines {
+  position: absolute;
+  z-index: 1;
+  width: min( min(92vw, 720px), 92vh );
+  height: auto;
+  overflow: visible;
+  pointer-events: none;
+  opacity: 0;
+  transform: rotate(-7deg) scale(.82);
+  animation: orbit-trails-exit 1.08s cubic-bezier(.58, 0, .24, 1) 1.78s both;
+}
+
+.orbit-line {
+  fill: none;
+  stroke: var(--color-navy, #14263d);
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-dasharray: 780;
+  stroke-dashoffset: 780;
+  opacity: 0;
+}
+
+.orbit-line-one {
+  animation: orbit-draw-one .72s cubic-bezier(.2, .65, .25, 1) 1.78s forwards;
+}
+.orbit-line-two {
+  stroke-width: 1;
+  opacity: .55;
+  animation: orbit-draw-two .76s cubic-bezier(.2, .65, .25, 1) 1.86s forwards;
+}
+.orbit-line-three {
+  stroke: var(--color-muted, #647084);
+  stroke-width: .8;
+  animation: orbit-draw-three .7s cubic-bezier(.2, .65, .25, 1) 1.92s forwards;
+}
+
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes intro-draw-o { to { stroke-dashoffset: 0; } }
 @keyframes intro-disc-in {
@@ -88,31 +125,47 @@
 }
 @keyframes intro-type-in { to { opacity: 1; transform: translateY(0); } }
 
-/* The complete wordmark compresses into a fine sweep and exits toward the left.
-   No separate orb/ball is created. */
-@keyframes intro-lockup-sweep-left {
-  0%, 22% {
-    transform: translate(0, 0) scale(1, 1) skewX(0);
+@keyframes orbit-draw-one {
+  0% { stroke-dashoffset: 780; opacity: 0; }
+  12% { opacity: .78; }
+  72% { stroke-dashoffset: 0; opacity: .72; }
+  100% { stroke-dashoffset: -100; opacity: .0; }
+}
+@keyframes orbit-draw-two {
+  0% { stroke-dashoffset: 780; opacity: 0; }
+  18% { opacity: .42; }
+  78% { stroke-dashoffset: 0; opacity: .38; }
+  100% { stroke-dashoffset: -90; opacity: 0; }
+}
+@keyframes orbit-draw-three {
+  0% { stroke-dashoffset: 780; opacity: 0; }
+  18% { opacity: .28; }
+  76% { stroke-dashoffset: 0; opacity: .25; }
+  100% { stroke-dashoffset: -100; opacity: 0; }
+}
+
+@keyframes orbit-trails-exit {
+  0% { opacity: 0; transform: rotate(-7deg) scale(.82) translateX(0); }
+  24% { opacity: 1; transform: rotate(-7deg) scale(1) translateX(0); }
+  58% { opacity: .78; transform: rotate(-7deg) scale(1.04) translateX(-2vw); }
+  100% { opacity: 0; transform: rotate(-7deg) scale(.92) translateX(-62vw); }
+}
+
+@keyframes intro-lockup-energy-exit {
+  0%, 24% {
+    transform: translate(0, 0) scale(1);
     opacity: 1;
     filter: blur(0);
   }
   58% {
-    transform: translate(-3vw, -1vh) scale(.72, .58) skewX(-8deg);
+    transform: translate(-1vw, 0) scale(.96);
     opacity: .92;
     filter: blur(.15px);
   }
-  82% {
-    transform: translate(-16vw, -3vh) scale(.42, .22) skewX(-15deg);
-    opacity: .58;
-    filter: blur(.8px);
-  }
   100% {
-    transform: translate(
-      calc(-50vw + max(24px, (100vw - 1180px) / 2) + 68px),
-      calc(38px - 50vh)
-    ) scale(.12, .12) skewX(-18deg);
+    transform: translate(-58vw, -1vh) scale(.84, .9);
     opacity: 0;
-    filter: blur(2.5px);
+    filter: blur(1.8px);
   }
 }
 
@@ -120,39 +173,29 @@
   to { opacity: 0; visibility: hidden; pointer-events: none; }
 }
 
-/* Reveal the unchanged storefront as the wordmark completes its sweep. */
 .site-shell-intro { opacity: 0; visibility: hidden; }
 .site-shell-ready { animation: site-content-in .7s ease both; }
 @keyframes site-content-in { from { opacity: 0; } to { opacity: 1; } }
 
 @media (max-width: 650px) {
-  @keyframes intro-lockup-sweep-left {
-    0%, 22% {
-      transform: translate(0, 0) scale(1, 1) skewX(0);
-      opacity: 1;
-      filter: blur(0);
-    }
-    58% {
-      transform: translate(-5vw, -1vh) scale(.72, .58) skewX(-8deg);
-      opacity: .92;
-      filter: blur(.15px);
-    }
-    82% {
-      transform: translate(-22vw, -3vh) scale(.42, .22) skewX(-15deg);
-      opacity: .58;
-      filter: blur(.8px);
-    }
-    100% {
-      transform: translate(-43vw, calc(34px - 50vh)) scale(.1, .12) skewX(-18deg);
-      opacity: 0;
-      filter: blur(2.5px);
-    }
+  .intro-orbit-lines { width: 112vw; }
+  @keyframes orbit-trails-exit {
+    0% { opacity: 0; transform: rotate(-7deg) scale(.82) translateX(0); }
+    24% { opacity: 1; transform: rotate(-7deg) scale(1) translateX(0); }
+    58% { opacity: .78; transform: rotate(-7deg) scale(1.04) translateX(-2vw); }
+    100% { opacity: 0; transform: rotate(-7deg) scale(.92) translateX(-72vw); }
+  }
+  @keyframes intro-lockup-energy-exit {
+    0%, 24% { transform: translate(0, 0) scale(1); opacity: 1; filter: blur(0); }
+    58% { transform: translate(-1vw, 0) scale(.96); opacity: .92; filter: blur(.15px); }
+    100% { transform: translate(-62vw, -1vh) scale(.84, .9); opacity: 0; filter: blur(1.8px); }
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .brand-intro, .brand-intro-lockup, .intro-letter,
-  .intro-o-disc, .brand-intro-name, .brand-intro-caption {
+  .intro-o-disc, .brand-intro-name, .brand-intro-caption,
+  .intro-orbit-lines, .orbit-line {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
   }
