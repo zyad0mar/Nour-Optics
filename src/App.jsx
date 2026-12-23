@@ -25,7 +25,7 @@ export default function App() {
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = window.setTimeout(() => setIntroVisible(false), reducedMotion ? 250 : 3450);
+    const timer = window.setTimeout(() => setIntroVisible(false), reducedMotion ? 250 : 3700);
     return () => window.clearTimeout(timer);
   }, []);
   useEffect(() => {

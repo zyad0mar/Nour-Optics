@@ -4,6 +4,7 @@ import "./Intro.css";
 export default function Intro() {
   return (
     <div className="brand-intro" aria-label="Nour Optics" role="presentation">
+      <div className="brand-intro-orb" aria-hidden="true" />
       <div className="brand-intro-lockup">
         <svg className="brand-intro-mark" viewBox="0 0 190 120" role="img" aria-label="N O">
           <path className="intro-letter intro-letter-n" d="M18 96 V22 L75 96 V22" />

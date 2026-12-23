@@ -1,4 +1,4 @@
-/* Isolated intro styles: existing site styling remains untouched. */
+/* Intro-only animation. The storefront styles and layout remain unchanged. */
 .brand-intro {
   position: fixed;
   inset: 0;
@@ -7,14 +7,16 @@
   place-items: center;
   overflow: hidden;
   background: var(--color-ivory, #f8f9fb);
-  animation: intro-screen-out .55s ease 2.85s both;
+  animation: intro-screen-out .5s ease 3.15s both;
 }
 .brand-intro-lockup {
+  position: relative;
+  z-index: 1;
   display: grid;
   justify-items: center;
   gap: 0;
   transform-origin: 50% 50%;
-  animation: intro-mark-travel .95s cubic-bezier(.22, 1, .36, 1) 1.95s both;
+  animation: intro-lockup-to-orb 1.1s cubic-bezier(.22, 1, .36, 1) 2s both;
 }
 .brand-intro-mark { width: clamp(142px, 20vw, 190px); height: auto; overflow: visible; }
 .intro-letter {
@@ -64,32 +66,55 @@
   animation: intro-type-in .45s ease 1.48s forwards;
 }
 
+/* The completed mark contracts into a small sphere and travels to the header wordmark. */
+.brand-intro-orb {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at 32% 27%, #8295ad 0%, #344b68 28%, var(--color-navy, #14263d) 68%);
+  box-shadow: 0 5px 18px rgba(20, 38, 61, .22), inset -3px -4px 8px rgba(0, 0, 0, .2), inset 2px 2px 5px rgba(255, 255, 255, .35);
+  animation: intro-orb-travel 1.1s cubic-bezier(.22, 1, .36, 1) 2s both;
+}
+
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes intro-draw-o { to { stroke-dashoffset: 0; } }
 @keyframes intro-disc-in { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
 @keyframes intro-type-in { to { opacity: 1; transform: translateY(0); } }
-@keyframes intro-mark-travel {
-  0% { transform: translate(0, 0) scale(1); }
-  100% { transform: translate(-42vw, -39vh) scale(.22); opacity: .08; }
+@keyframes intro-lockup-to-orb {
+  0%, 28% { transform: scale(1); opacity: 1; }
+  58% { transform: scale(.48); opacity: .12; }
+  100% { transform: scale(.12); opacity: 0; }
+}
+@keyframes intro-orb-travel {
+  0% { transform: translate(-50%, -50%) scale(.12); opacity: 0; }
+  30% { transform: translate(-50%, -50%) scale(1.25); opacity: 1; }
+  48% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% {
+    transform: translate(
+      calc(-50% + max(24px, (100vw - 1180px) / 2) + 78px - 50vw),
+      calc(-50% + 38px - 50vh)
+    ) scale(.38);
+    opacity: 0;
+  }
 }
 @keyframes intro-screen-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 
-@media (max-width: 650px) {
-  .brand-intro-lockup { animation-name: intro-mark-travel-mobile; }
-  @keyframes intro-mark-travel-mobile {
-    0% { transform: translate(0, 0) scale(1); }
-    100% { transform: translate(-37vw, -40vh) scale(.2); opacity: .08; }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .brand-intro, .brand-intro-lockup, .intro-letter, .intro-o-disc,
-  .brand-intro-name, .brand-intro-caption { animation-duration: .01ms !important; animation-delay: 0ms !important; }
-}
-
-/* Reveal the unchanged storefront after the brand mark completes its travel. */
+/* Reveal the unchanged storefront after the sphere reaches the wordmark. */
 .site-shell-intro { opacity: 0; visibility: hidden; }
 .site-shell-ready { animation: site-content-in .7s ease both; }
 @keyframes site-content-in { from { opacity: 0; } to { opacity: 1; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .brand-intro, .brand-intro-lockup, .brand-intro-orb, .intro-letter,
+  .intro-o-disc, .brand-intro-name, .brand-intro-caption {
+    animation-duration: .01ms !important;
+    animation-delay: 0ms !important;
+  }
   .site-shell-ready { animation-duration: .01ms; }
 }
