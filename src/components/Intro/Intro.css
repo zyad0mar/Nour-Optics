@@ -1,4 +1,4 @@
-/* Intro-only animation. The storefront styles and layout remain unchanged. */
+/* Intro-only animation. Storefront styling and layout remain unchanged. */
 .brand-intro {
   position: fixed;
   inset: 0;
@@ -9,6 +9,7 @@
   background: var(--color-ivory, #f8f9fb);
   animation: intro-screen-out .42s ease 2.68s both;
 }
+
 .brand-intro-lockup {
   position: relative;
   z-index: 1;
@@ -16,9 +17,16 @@
   justify-items: center;
   gap: 0;
   transform-origin: 50% 50%;
-  animation: intro-lockup-to-orb .92s cubic-bezier(.22, 1, .36, 1) 1.76s both;
+  will-change: transform, opacity, filter;
+  animation: intro-lockup-sweep-left .92s cubic-bezier(.62, 0, .24, 1) 1.76s both;
 }
-.brand-intro-mark { width: clamp(142px, 20vw, 190px); height: auto; overflow: visible; }
+
+.brand-intro-mark {
+  width: clamp(142px, 20vw, 190px);
+  height: auto;
+  overflow: visible;
+}
+
 .intro-letter {
   fill: none;
   stroke-linecap: round;
@@ -28,19 +36,23 @@
   stroke-dashoffset: 260;
   animation: intro-draw .66s cubic-bezier(.55, 0, .25, 1) .12s forwards;
 }
+
 .intro-letter-n { stroke: var(--color-navy, #14263d); }
+
 .intro-o-disc {
   fill: var(--color-navy, #14263d);
   transform-origin: 137px 60px;
   opacity: 0;
   animation: intro-disc-in .34s cubic-bezier(.2, .8, .2, 1) .66s forwards;
 }
+
 .intro-letter-o {
   stroke: #fff;
   stroke-dasharray: 170;
   stroke-dashoffset: 170;
   animation: intro-draw-o .52s cubic-bezier(.55, 0, .25, 1) .68s forwards;
 }
+
 .brand-intro-name {
   margin-top: 13px;
   color: var(--color-navy, #14263d);
@@ -50,6 +62,7 @@
   transform: translateY(8px);
   animation: intro-type-in .4s cubic-bezier(.2, .8, .2, 1) 1.02s forwards;
 }
+
 .brand-intro-name span {
   margin-left: 5px;
   color: var(--color-muted, #647084);
@@ -57,6 +70,7 @@
   letter-spacing: .28em;
   vertical-align: 2px;
 }
+
 .brand-intro-caption {
   margin-top: 9px;
   color: var(--color-muted, #647084);
@@ -66,53 +80,78 @@
   animation: intro-type-in .34s ease 1.12s forwards;
 }
 
-/* The completed mark contracts into a small sphere and travels to the header wordmark. */
-.brand-intro-orb {
-  position: absolute;
-  z-index: 2;
-  top: 50%;
-  left: 50%;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  pointer-events: none;
-  opacity: 0;
-  background: radial-gradient(circle at 32% 27%, #8295ad 0%, #344b68 28%, var(--color-navy, #14263d) 68%);
-  box-shadow: 0 5px 18px rgba(20, 38, 61, .22), inset -3px -4px 8px rgba(0, 0, 0, .2), inset 2px 2px 5px rgba(255, 255, 255, .35);
-  animation: intro-orb-travel .92s cubic-bezier(.22, 1, .36, 1) 1.76s both;
-}
-
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes intro-draw-o { to { stroke-dashoffset: 0; } }
-@keyframes intro-disc-in { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
-@keyframes intro-type-in { to { opacity: 1; transform: translateY(0); } }
-@keyframes intro-lockup-to-orb {
-  0%, 24% { transform: scale(1); opacity: 1; }
-  56% { transform: scale(.58); opacity: .34; }
-  82% { transform: scale(.25); opacity: .08; }
-  100% { transform: scale(.12); opacity: 0; }
+@keyframes intro-disc-in {
+  from { opacity: 0; transform: scale(.72); }
+  to { opacity: 1; transform: scale(1); }
 }
-@keyframes intro-orb-travel {
-  0% { transform: translate(-50%, -50%) scale(.12); opacity: 0; }
-  24% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
-  42% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+@keyframes intro-type-in { to { opacity: 1; transform: translateY(0); } }
+
+/* The complete wordmark compresses into a fine sweep and exits toward the left.
+   No separate orb/ball is created. */
+@keyframes intro-lockup-sweep-left {
+  0%, 22% {
+    transform: translate(0, 0) scale(1, 1) skewX(0);
+    opacity: 1;
+    filter: blur(0);
+  }
+  58% {
+    transform: translate(-3vw, -1vh) scale(.72, .58) skewX(-8deg);
+    opacity: .92;
+    filter: blur(.15px);
+  }
+  82% {
+    transform: translate(-16vw, -3vh) scale(.42, .22) skewX(-15deg);
+    opacity: .58;
+    filter: blur(.8px);
+  }
   100% {
     transform: translate(
-      calc(-50% + max(24px, (100vw - 1180px) / 2) + 78px - 50vw),
-      calc(-50% + 38px - 50vh)
-    ) scale(.38);
+      calc(-50vw + max(24px, (100vw - 1180px) / 2) + 68px),
+      calc(38px - 50vh)
+    ) scale(.12, .12) skewX(-18deg);
     opacity: 0;
+    filter: blur(2.5px);
   }
 }
-@keyframes intro-screen-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 
-/* Reveal the unchanged storefront after the sphere reaches the wordmark. */
+@keyframes intro-screen-out {
+  to { opacity: 0; visibility: hidden; pointer-events: none; }
+}
+
+/* Reveal the unchanged storefront as the wordmark completes its sweep. */
 .site-shell-intro { opacity: 0; visibility: hidden; }
 .site-shell-ready { animation: site-content-in .7s ease both; }
 @keyframes site-content-in { from { opacity: 0; } to { opacity: 1; } }
 
+@media (max-width: 650px) {
+  @keyframes intro-lockup-sweep-left {
+    0%, 22% {
+      transform: translate(0, 0) scale(1, 1) skewX(0);
+      opacity: 1;
+      filter: blur(0);
+    }
+    58% {
+      transform: translate(-5vw, -1vh) scale(.72, .58) skewX(-8deg);
+      opacity: .92;
+      filter: blur(.15px);
+    }
+    82% {
+      transform: translate(-22vw, -3vh) scale(.42, .22) skewX(-15deg);
+      opacity: .58;
+      filter: blur(.8px);
+    }
+    100% {
+      transform: translate(-43vw, calc(34px - 50vh)) scale(.1, .12) skewX(-18deg);
+      opacity: 0;
+      filter: blur(2.5px);
+    }
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .brand-intro, .brand-intro-lockup, .brand-intro-orb, .intro-letter,
+  .brand-intro, .brand-intro-lockup, .intro-letter,
   .intro-o-disc, .brand-intro-name, .brand-intro-caption {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
