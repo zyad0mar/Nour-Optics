@@ -4,21 +4,38 @@ import "./Intro.css";
 export default function Intro() {
   return (
     <div className="brand-intro" aria-label="Nour Optics" role="presentation">
+      <svg className="intro-filter-defs" aria-hidden="true" focusable="false">
+        <filter id="intro-venom-warp" x="-35%" y="-90%" width="170%" height="280%">
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.012 0.16"
+            numOctaves="2"
+            seed="8"
+            result="threads"
+          >
+            <animate
+              attributeName="baseFrequency"
+              begin="1.95s"
+              dur="1.25s"
+              values="0.012 0.16;0.022 0.42;0.035 0.7"
+              fill="freeze"
+            />
+          </feTurbulence>
+          <feDisplacementMap in="SourceGraphic" in2="threads" scale="0" xChannelSelector="R" yChannelSelector="G">
+            <animate attributeName="scale" begin="1.95s" dur="1.25s" values="0;5;24;38" fill="freeze" />
+          </feDisplacementMap>
+        </filter>
+      </svg>
+
       <div className="brand-intro-lockup">
         <svg className="brand-intro-mark" viewBox="0 0 190 120" role="img" aria-label="N O">
           <path className="intro-letter intro-letter-n" d="M18 96 V22 L75 96 V22" />
           <circle className="intro-o-disc" cx="137" cy="60" r="43" />
           <ellipse className="intro-letter intro-letter-o" cx="137" cy="60" rx="20" ry="31" />
         </svg>
-        <div className="brand-intro-name">NOUR <span>OPTICS</span></div>
+        <div className="brand-intro-name" aria-label="Nour Optics">NOUR <span>OPTICS</span></div>
         <div className="brand-intro-caption">TIMELESS EYEWEAR</div>
       </div>
-
-      <svg className="intro-orbit-lines" viewBox="0 0 620 360" aria-hidden="true">
-        <path className="orbit-line orbit-line-one" d="M52 190 C105 48 220 32 315 92 C405 150 492 122 568 52" />
-        <path className="orbit-line orbit-line-two" d="M34 238 C132 328 250 320 330 238 C414 152 498 194 590 278" />
-        <path className="orbit-line orbit-line-three" d="M92 70 C168 8 270 18 352 90 C430 160 470 270 570 304" />
-      </svg>
     </div>
   );
 }
