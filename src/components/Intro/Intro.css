@@ -1,4 +1,4 @@
-/* Intro-only animation. Storefront styling and layout remain unchanged. */
+/* Intro-only animation. The storefront styles and layout remain unchanged. */
 .brand-intro {
   position: fixed;
   inset: 0;
@@ -7,62 +7,65 @@
   place-items: center;
   overflow: hidden;
   background: var(--color-ivory, #f8f9fb);
-  animation: intro-screen-out .42s ease 2.88s both;
+  animation: intro-screen-out .42s ease 3.32s both;
 }
-
+.intro-filter-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
 .brand-intro-lockup {
   position: relative;
-  z-index: 2;
+  z-index: 1;
   display: grid;
   justify-items: center;
   gap: 0;
-  transform-origin: 50% 50%;
-  will-change: transform, opacity, filter;
-  animation: intro-lockup-energy-exit .82s cubic-bezier(.66, 0, .22, 1) 2.02s both;
 }
-
 .brand-intro-mark {
   width: clamp(142px, 20vw, 190px);
   height: auto;
   overflow: visible;
+  animation: intro-mark-out .38s ease 1.92s both;
 }
-
 .intro-letter {
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 5;
-  stroke-dasharray: 260;
-  stroke-dashoffset: 260;
-  animation: intro-draw .66s cubic-bezier(.55, 0, .25, 1) .12s forwards;
+  stroke-dasharray: 360;
+  stroke-dashoffset: 360;
+  animation: intro-draw .95s cubic-bezier(.65, 0, .35, 1) .18s forwards;
 }
-
 .intro-letter-n { stroke: var(--color-navy, #14263d); }
-
 .intro-o-disc {
   fill: var(--color-navy, #14263d);
   transform-origin: 137px 60px;
   opacity: 0;
-  animation: intro-disc-in .34s cubic-bezier(.2, .8, .2, 1) .66s forwards;
+  animation: intro-disc-in .48s ease .92s forwards;
 }
-
 .intro-letter-o {
   stroke: #fff;
   stroke-dasharray: 170;
   stroke-dashoffset: 170;
-  animation: intro-draw-o .52s cubic-bezier(.55, 0, .25, 1) .68s forwards;
+  animation: intro-draw-o .72s cubic-bezier(.65, 0, .35, 1) .98s forwards;
 }
-
 .brand-intro-name {
+  position: relative;
+  z-index: 3;
   margin-top: 13px;
   color: var(--color-navy, #14263d);
   font: 600 clamp(17px, 2.4vw, 21px)/1.2 "Playfair Display", Georgia, serif;
   letter-spacing: .18em;
   opacity: 0;
-  transform: translateY(8px);
-  animation: intro-type-in .4s cubic-bezier(.2, .8, .2, 1) 1.02s forwards;
+  transform: translate3d(0, 8px, 0);
+  transform-origin: center;
+  white-space: nowrap;
+  animation:
+    intro-type-in .55s ease 1.28s forwards,
+    intro-wordmark-flight 1.36s cubic-bezier(.62, 0, .22, 1) 1.96s forwards;
+  filter: url(#intro-venom-warp);
 }
-
 .brand-intro-name span {
   margin-left: 5px;
   color: var(--color-muted, #647084);
@@ -70,132 +73,68 @@
   letter-spacing: .28em;
   vertical-align: 2px;
 }
-
 .brand-intro-caption {
   margin-top: 9px;
   color: var(--color-muted, #647084);
   font: 700 8px/1 "DM Sans", sans-serif;
   letter-spacing: .28em;
   opacity: 0;
-  animation: intro-type-in .34s ease 1.12s forwards;
-}
-
-/* Fine cinematic light trails orbit the complete wordmark, then sweep left. */
-.intro-orbit-lines {
-  position: absolute;
-  z-index: 1;
-  width: min( min(92vw, 720px), 92vh );
-  height: auto;
-  overflow: visible;
-  pointer-events: none;
-  opacity: 0;
-  transform: rotate(-7deg) scale(.82);
-  animation: orbit-trails-exit 1.08s cubic-bezier(.58, 0, .24, 1) 1.78s both;
-}
-
-.orbit-line {
-  fill: none;
-  stroke: var(--color-navy, #14263d);
-  stroke-width: 1.35;
-  stroke-linecap: round;
-  stroke-dasharray: 780;
-  stroke-dashoffset: 780;
-  opacity: 0;
-}
-
-.orbit-line-one {
-  animation: orbit-draw-one .72s cubic-bezier(.2, .65, .25, 1) 1.78s forwards;
-}
-.orbit-line-two {
-  stroke-width: 1;
-  opacity: .55;
-  animation: orbit-draw-two .76s cubic-bezier(.2, .65, .25, 1) 1.86s forwards;
-}
-.orbit-line-three {
-  stroke: var(--color-muted, #647084);
-  stroke-width: .8;
-  animation: orbit-draw-three .7s cubic-bezier(.2, .65, .25, 1) 1.92s forwards;
+  animation: intro-caption-out .35s ease 1.88s both;
 }
 
 @keyframes intro-draw { to { stroke-dashoffset: 0; } }
 @keyframes intro-draw-o { to { stroke-dashoffset: 0; } }
-@keyframes intro-disc-in {
-  from { opacity: 0; transform: scale(.72); }
-  to { opacity: 1; transform: scale(1); }
-}
-@keyframes intro-type-in { to { opacity: 1; transform: translateY(0); } }
+@keyframes intro-disc-in { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+@keyframes intro-type-in { to { opacity: 1; transform: translate3d(0, 0, 0); } }
+@keyframes intro-mark-out { to { opacity: 0; transform: translateY(-12px) scale(.9); } }
+@keyframes intro-caption-out { to { opacity: 0; transform: translateY(-5px); } }
 
-@keyframes orbit-draw-one {
-  0% { stroke-dashoffset: 780; opacity: 0; }
-  12% { opacity: .78; }
-  72% { stroke-dashoffset: 0; opacity: .72; }
-  100% { stroke-dashoffset: -100; opacity: .0; }
-}
-@keyframes orbit-draw-two {
-  0% { stroke-dashoffset: 780; opacity: 0; }
-  18% { opacity: .42; }
-  78% { stroke-dashoffset: 0; opacity: .38; }
-  100% { stroke-dashoffset: -90; opacity: 0; }
-}
-@keyframes orbit-draw-three {
-  0% { stroke-dashoffset: 780; opacity: 0; }
-  18% { opacity: .28; }
-  76% { stroke-dashoffset: 0; opacity: .25; }
-  100% { stroke-dashoffset: -100; opacity: 0; }
-}
-
-@keyframes orbit-trails-exit {
-  0% { opacity: 0; transform: rotate(-7deg) scale(.82) translateX(0); }
-  24% { opacity: 1; transform: rotate(-7deg) scale(1) translateX(0); }
-  58% { opacity: .78; transform: rotate(-7deg) scale(1.04) translateX(-2vw); }
-  100% { opacity: 0; transform: rotate(-7deg) scale(.92) translateX(-62vw); }
-}
-
-@keyframes intro-lockup-energy-exit {
+/* The actual wordmark travels. Its glyphs compress into irregular horizontal
+   strands during the journey, then the real header wordmark is revealed. */
+@keyframes intro-wordmark-flight {
   0%, 24% {
-    transform: translate(0, 0) scale(1);
     opacity: 1;
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale(1, 1);
+    -webkit-mask-image: linear-gradient(#000, #000);
+    mask-image: linear-gradient(#000, #000);
   }
-  58% {
-    transform: translate(-1vw, 0) scale(.96);
-    opacity: .92;
-    filter: blur(.15px);
+  46% {
+    opacity: 1;
+    transform: translate3d(-4vw, -2vh, 0) scale(1.12, .72) skewX(-8deg);
+    -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 6px);
+    mask-image: repeating-linear-gradient(to bottom, #000 0 3px, transparent 3px 6px);
+  }
+  72% {
+    opacity: .94;
+    transform: translate3d(-12vw, -10vh, 0) scale(1.34, .22) skewX(-15deg);
+    -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 2px, transparent 2px 5px);
+    mask-image: repeating-linear-gradient(to bottom, #000 0 2px, transparent 2px 5px);
   }
   100% {
-    transform: translate(-58vw, -1vh) scale(.84, .9);
     opacity: 0;
-    filter: blur(1.8px);
+    transform: translate3d(
+      calc(max(24px, (100vw - 1180px) / 2) + 78px - 50vw),
+      calc(34px - 50vh - 55px),
+      0
+    ) scale(.76, .08) skewX(-22deg);
+    -webkit-mask-image: repeating-linear-gradient(to bottom, #000 0 1.5px, transparent 1.5px 4px);
+    mask-image: repeating-linear-gradient(to bottom, #000 0 1.5px, transparent 1.5px 4px);
   }
 }
+@keyframes intro-screen-out { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 
-@keyframes intro-screen-out {
-  to { opacity: 0; visibility: hidden; pointer-events: none; }
-}
+/* Keep the brand anchored on the physical left in both Arabic and English layouts. */
+.site-header .header-inner { direction: ltr; }
+.site-header .header-right { direction: rtl; }
 
+/* Keep the browser page present; reveal only the existing storefront at the end. */
 .site-shell-intro { opacity: 0; visibility: hidden; }
-.site-shell-ready { animation: site-content-in .7s ease both; }
+.site-shell-ready { animation: site-content-in .42s ease both; }
 @keyframes site-content-in { from { opacity: 0; } to { opacity: 1; } }
 
-@media (max-width: 650px) {
-  .intro-orbit-lines { width: 112vw; }
-  @keyframes orbit-trails-exit {
-    0% { opacity: 0; transform: rotate(-7deg) scale(.82) translateX(0); }
-    24% { opacity: 1; transform: rotate(-7deg) scale(1) translateX(0); }
-    58% { opacity: .78; transform: rotate(-7deg) scale(1.04) translateX(-2vw); }
-    100% { opacity: 0; transform: rotate(-7deg) scale(.92) translateX(-72vw); }
-  }
-  @keyframes intro-lockup-energy-exit {
-    0%, 24% { transform: translate(0, 0) scale(1); opacity: 1; filter: blur(0); }
-    58% { transform: translate(-1vw, 0) scale(.96); opacity: .92; filter: blur(.15px); }
-    100% { transform: translate(-62vw, -1vh) scale(.84, .9); opacity: 0; filter: blur(1.8px); }
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .brand-intro, .brand-intro-lockup, .intro-letter,
-  .intro-o-disc, .brand-intro-name, .brand-intro-caption,
-  .intro-orbit-lines, .orbit-line {
+  .brand-intro, .brand-intro-mark, .intro-letter, .intro-o-disc,
+  .brand-intro-name, .brand-intro-caption {
     animation-duration: .01ms !important;
     animation-delay: 0ms !important;
   }
