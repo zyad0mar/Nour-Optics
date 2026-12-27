@@ -125,7 +125,7 @@
 
 /* Keep the brand anchored on the physical left in both Arabic and English layouts. */
 .site-header .header-inner { direction: ltr; }
-.site-header .header-right { direction: rtl; }
+.site-header .header-right { direction: ltr; }
 
 /* Keep the browser page present; reveal only the existing storefront at the end. */
 .site-shell-intro { opacity: 0; visibility: hidden; }

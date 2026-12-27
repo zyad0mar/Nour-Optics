@@ -9,6 +9,7 @@ import Checkout from "./pages/Checkout/Checkout.jsx";
 import { InfoPage } from "./pages/Info.jsx";
 import { products } from "./data/products.js";
 import Intro from "./components/Intro/Intro.jsx";
+import CartDrawer from "./components/CartDrawer/CartDrawer.jsx";
 
 function getRoute() {
   const [page, parameter] = window.location.hash.replace(/^#\/?/, "").split("/");
@@ -22,6 +23,7 @@ function getRoute() {
 export default function App() {
   const [route,setRoute] = useState(getRoute);
   const [introVisible, setIntroVisible] = useState(true);
+  const [cartOpen, setCartOpen] = useState(false);
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -60,9 +62,10 @@ export default function App() {
   return <>
     {introVisible && <Intro />}
     <div className={introVisible ? "site-shell site-shell-intro" : "site-shell site-shell-ready"}>
-      <Header page={route.page} navigate={navigate}/>
+      <Header page={route.page} navigate={navigate} onOpenCart={() => setCartOpen(true)}/>
       <div key={`${route.page}-${route.id ?? ""}-${route.parameter ?? ""}`}>{view}</div>
       <Footer navigate={navigate}/>
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} navigate={navigate}/>
     </div>
   </>;
 }

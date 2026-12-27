@@ -7,6 +7,7 @@ export default function ProductDetails({ product, navigate }) {
   const [image, setImage] = useState(0);
   const [failed, setFailed] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [selectedVariant, setSelectedVariant] = useState(product?.colors?.[0] || "");
   const imageContainerRef = useRef(null);
   const { addItem } = useCart();
   const { celebrateAdd } = useCartFeedback();
@@ -86,7 +87,7 @@ export default function ProductDetails({ product, navigate }) {
             {product.specifications.map((specification, index) => <li key={`${specification.label || "spec"}-${index}`}><span>{specification.label || "Details"}</span><b>{specification.value ?? specification}</b></li>)}
           </ul>
         )}
-        {product.colors?.length > 0 && <p className="product-options"><b>Colors:</b> {product.colors.join(", ")}</p>}
+        {product.colors?.length > 0 && <div className="product-variant-picker"><b>Color:</b><div>{product.colors.map(color => <button type="button" key={color} className={selectedVariant === color ? "variant-chip is-selected" : "variant-chip"} onClick={() => setSelectedVariant(color)} aria-pressed={selectedVariant === color}>{color}</button>)}</div></div>}
         {product.sizes?.length > 0 && <p className="product-options"><b>Sizes:</b> {product.sizes.join(", ")}</p>}
 
         <p className="detail-price">
@@ -100,15 +101,14 @@ export default function ProductDetails({ product, navigate }) {
           className="button button-dark"
           disabled={adding || product.available === false}
           onClick={() => {
-            addItem(product);
+            addItem(product, 1, selectedVariant);
             celebrateAdd({ originEl: imageContainerRef.current });
             setAdding(true);
-            // Briefly hold on this page so the success toast and sound are
-            // noticeable before moving on to the cart.
-            setTimeout(() => navigate("cart"), 450);
+            // Keep the customer on the product page; the cart opens manually.
+            setTimeout(() => setAdding(false), 900);
           }}
         >
-          {adding ? "Added — opening cart…" : "Add to cart"}
+          {adding ? "Added to cart" : "Add to cart"}
         </button>
       </div>
     </main>

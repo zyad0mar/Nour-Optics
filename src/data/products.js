@@ -154,6 +154,36 @@ export const products = [
     featured: false,
     available: true,
   },
+  {
+    id: 11,
+    name: "The Clubmaster Gold",
+    price: 2450,
+    previousPrice: null,
+    category: "mens-sunglasses",
+    type: "Sunglasses",
+    description: "A bold half-rim silhouette in glossy black acetate, finished with polished gold-tone hardware and titanium hinges for a sharp, confident look.",
+    images: [
+      "/images/products/mens-sunglasses/clubmaster-sun-2-display.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-01.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-02.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-03.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-04.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-05.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-06.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-07.webp",
+      "/images/products/mens-sunglasses/clubmaster-gold-08.webp",
+    ],
+    specifications: [
+      { label: "Frame material", value: "Acetate with titanium hinges" },
+      { label: "Frame shape", value: "Square clubmaster" },
+      { label: "Hardware", value: "Gold-tone" },
+      { label: "Lens", value: "Grey tinted" },
+    ],
+    colors: ["Black/Gold"],
+    sizes: [],
+    featured: false,
+    available: true,
+  },
 ];
 
 // Product IDs must be unique. Keep unavailable products in this file if you want

@@ -4,9 +4,9 @@ import { useCart } from "../../context/CartContext.jsx";
 import { useCartFeedback } from "../../context/CartFeedbackContext.jsx";
 import { categories } from "../../data/categories.js";
 
-const links = [["Home", "home"], ["About", "about"], ["Services", "services"], ["Contact", "contact"]];
+const links = [["Home", "home"], ["About", "about"]];
 
-export default function Header({ page, navigate }) {
+export default function Header({ page, navigate, onOpenCart }) {
   const [open, setOpen] = useState(false);
   const [collectionsOpen, setCollectionsOpen] = useState(false);
   const [bumping, setBumping] = useState(false);
@@ -39,7 +39,7 @@ export default function Header({ page, navigate }) {
           </button>
 
           <nav className={open ? "main-nav is-open" : "main-nav"} aria-label="Main navigation">
-            {links.slice(0, 3).map(([label, target]) => (
+            {links.slice(0, 2).map(([label, target]) => (
               <button key={target} className={page === target ? "nav-link active" : "nav-link"} onClick={() => go(target)}>{label}</button>
             ))}
 
@@ -57,7 +57,7 @@ export default function Header({ page, navigate }) {
                 aria-expanded={collectionsOpen}
                 aria-haspopup="true"
               >
-                Collections <ChevronDown size={14} />
+                Collection <ChevronDown size={14} />
               </button>
               <div className="collections-dropdown">
                 {categories.map((category) => (
@@ -68,12 +68,13 @@ export default function Header({ page, navigate }) {
               </div>
             </div>
 
+            <button className={page === "services" ? "nav-link active" : "nav-link"} onClick={() => go("services")}>Service</button>
             <button className={page === "contact" ? "nav-link active" : "nav-link"} onClick={() => go("contact")}>Contact</button>
           </nav>
 
           {/* Kept outside .main-nav so the cart icon stays visible on mobile
               (including Android) even while the hamburger menu is collapsed. */}
-          <button className={bumping ? "cart-nav cart-bump" : "cart-nav"} onClick={() => go("cart")} ref={cartIconRef} aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}>
+          <button className={bumping ? "cart-nav cart-bump" : "cart-nav"} onClick={() => { setOpen(false); onOpenCart?.(); }} ref={cartIconRef} aria-label={`Cart, ${itemCount} item${itemCount === 1 ? "" : "s"}`}>
             <ShoppingBag size={17} /> <span className="cart-label">Cart</span> <span>{itemCount}</span>
           </button>
         </div>

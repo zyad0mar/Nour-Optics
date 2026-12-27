@@ -10,6 +10,23 @@ const TELEGRAM_CHAT_ID = "1100264791";
 const ORDER_LIMIT = 5;
 const ORDER_WINDOW_SECONDS = 600;
 
+// Flat shipping fee, EGP, applied once per order. Keep in sync with
+// SHIPPING_FEE in src/lib/pricing.js.
+const SHIPPING_FEE = 100;
+
+// Server-owned promo codes: the browser only ever sends a code string, never
+// a discount amount. Keep in sync with PROMO_CODES in src/lib/pricing.js.
+const PROMO_CODES: Record<string, { type: "percentage"; value: number }> = {
+  ZO10: { type: "percentage", value: 10 },
+};
+
+const EGYPT_GOVERNORATES = new Set([
+  "Cairo", "Alexandria", "Giza", "Qalyubia", "Beheira", "Gharbia", "Menoufia",
+  "Dakahlia", "Damietta", "Kafr El Sheikh", "Sharqia", "Ismailia", "Port Said",
+  "Suez", "North Sinai", "South Sinai", "Fayoum", "Beni Suef", "Minya", "Assiut",
+  "Sohag", "Qena", "Luxor", "Aswan", "Red Sea", "New Valley", "Matrouh",
+]);
+
 // Server-owned catalogue: never trust product names or prices sent by the browser.
 // Keep this list aligned with src/data/products.js when products are added or changed.
 const PRODUCT_CATALOG = {
@@ -23,6 +40,7 @@ const PRODUCT_CATALOG = {
   8: { name: "The Form", category: "mens-eyeglasses", type: "Eyeglasses", price: null },
   9: { name: "The Solstice", category: "womens-sunglasses", type: "Sunglasses", price: null },
   10: { name: "The Muse", category: "womens-eyeglasses", type: "Eyeglasses", price: null },
+  11: { name: "The Clubmaster Gold", category: "mens-sunglasses", type: "Sunglasses", price: 2450, variants: ["Black/Gold"] },
 };
 
 Deno.serve(async (req) => {
@@ -90,16 +108,21 @@ Deno.serve(async (req) => {
     const customer = {
       name: cleanText(rawCustomer?.name, 120),
       phone: cleanText(rawCustomer?.phone, 40),
+      email: cleanText(rawCustomer?.email, 254),
       city: cleanText(rawCustomer?.city, 100),
       address: cleanText(rawCustomer?.address, 500),
       notes: cleanText(rawCustomer?.notes, 1000),
     };
 
+    if (customer.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer.email)) {
+      return json({ success: false, message: "Invalid email address." }, 400);
+    }
+
     if (
       !customer.name ||
       !customer.phone ||
       customer.phone.length < 7 ||
-      !customer.city ||
+      !EGYPT_GOVERNORATES.has(customer.city) ||
       !customer.address
     ) {
       return json({ success: false, message: "Missing or invalid order details." }, 400);
@@ -127,6 +150,12 @@ Deno.serve(async (req) => {
         return json({ success: false, message: "Invalid order items." }, 400);
       }
 
+      const selectedVariant = cleanText(item?.selectedVariant, 100);
+      const allowedVariants = "variants" in product ? product.variants : [];
+      if (selectedVariant && !allowedVariants.includes(selectedVariant)) {
+        return json({ success: false, message: "Invalid product variant." }, 400);
+      }
+
       seenIds.add(id);
       items.push({
         id,
@@ -135,8 +164,55 @@ Deno.serve(async (req) => {
         type: product.type,
         price: product.price,
         quantity: item.quantity,
+        selectedVariant: selectedVariant || null,
       });
     }
+
+    // Promo code: only a code string is accepted from the browser. The
+    // discount percentage and amount are always looked up and computed here,
+    // never taken from the request body.
+    const rawPromoCode = body?.promoCode;
+    let promoCode: string | null = null;
+
+    if (rawPromoCode != null && rawPromoCode !== "") {
+      if (typeof rawPromoCode !== "string" || rawPromoCode.length > 20) {
+        return json({ success: false, message: "Invalid promo code." }, 400);
+      }
+      const candidate = rawPromoCode.trim().toUpperCase();
+      if (!PROMO_CODES[candidate]) {
+        return json({ success: false, message: "That promo code isn’t valid." }, 400);
+      }
+      promoCode = candidate;
+    }
+
+    // Subtotal only counts items with a real price; "price on request" items
+    // (price === null) are excluded from every calculation below.
+    const subtotal = items.reduce(
+      (sum, item) => sum + (item.price != null ? item.price * item.quantity : 0),
+      0,
+    );
+
+    let discount = 0;
+    if (promoCode) {
+      const promo = PROMO_CODES[promoCode];
+      if (promo.type === "percentage" && subtotal > 0) {
+        discount = Math.round((subtotal * promo.value) / 100);
+      }
+    }
+    // A discount can never exceed its own subtotal, and the final total can
+    // never go negative, however it was reached.
+    discount = Math.min(discount, subtotal);
+    const shipping = items.length > 0 ? SHIPPING_FEE : 0;
+    const total = Math.max(0, subtotal - discount + shipping);
+
+    const pricingSummary =
+      `Subtotal: ${subtotal} EGP` +
+      (promoCode ? ` | Promo: ${promoCode} (-${discount} EGP)` : "") +
+      ` | Shipping: ${shipping} EGP | Total: ${total} EGP`;
+
+    // Stored in the existing "notes" column so no database schema change is
+    // needed to keep a record of the applied pricing alongside the order.
+    const notesWithPricing = [customer.email ? `Email: ${customer.email}` : "", customer.notes, pricingSummary].filter(Boolean).join("\n\n");
 
     const { data, error } = await supabase
       .from("orders")
@@ -145,7 +221,7 @@ Deno.serve(async (req) => {
         phone: customer.phone,
         city: customer.city,
         address: customer.address,
-        notes: customer.notes,
+        notes: notesWithPricing,
         items,
       })
       .select("id")
@@ -157,17 +233,22 @@ Deno.serve(async (req) => {
 
     if (botToken) {
       const itemLines = items
-        .map((item) => `• ${item.name} x${item.quantity}`)
+        .map((item) => `• ${item.name}${item.selectedVariant ? ` (${item.selectedVariant})` : ""} x${item.quantity}`)
         .join("\n");
 
       const message =
         `🛍️ New Nour Optics Order #${data.id}\n\n` +
         `👤 Customer: ${customer.name}\n` +
         `📞 Phone: ${customer.phone}\n` +
-        `🏙️ City: ${customer.city}\n` +
+        (customer.email ? `✉️ Email: ${customer.email}\n` : "") +
+        `🏙️ Governorate: ${customer.city}\n` +
         `📍 Address: ${customer.address}\n` +
         `📝 Notes: ${customer.notes || "-"}\n\n` +
-        `🛒 Products:\n${itemLines}`;
+        `🛒 Products:\n${itemLines}\n\n` +
+        `💰 Subtotal: ${subtotal} EGP\n` +
+        (promoCode ? `🏷️ Promo ${promoCode}: -${discount} EGP\n` : "") +
+        `🚚 Shipping: ${shipping} EGP\n` +
+        `➡️ Total: ${total} EGP`;
 
       try {
         const response = await fetch(
@@ -187,7 +268,11 @@ Deno.serve(async (req) => {
       }
     }
 
-    return json({ success: true, orderId: data.id });
+    return json({
+      success: true,
+      orderId: data.id,
+      pricing: { subtotal, discount, shipping, total, promoCode },
+    });
   } catch (error) {
     console.error("Order submission failed:", error);
     return json({
